@@ -1,0 +1,14 @@
+﻿# data and model weights (never commit datasets or large files)
+data/
+*.mp4
+*.pt
+*.pth
+*.onnx
+runs/
+# secrets
+.env
+# python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
