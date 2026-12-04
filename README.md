@@ -4,6 +4,8 @@ Measurement and safety alerts for laparoscopic surgery video, using computer vis
 
 This project is in progress. The README describes what I am building, and I will update it with code and results as each part is finished.
 
+![LapVision in six steps](assets/pipeline.png)
+
 ## Why
 
 In laparoscopic surgery the surgeon operates through small incisions and watches a camera feed on a flat monitor. That image gives no reliable sense of size or depth, so questions like how large a defect is, or how close an instrument is to a blood vessel, are answered by eye.
