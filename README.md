@@ -1,89 +1,59 @@
 # LapVision
 
-**AI measurement and safety alerts for laparoscopic surgery video**
+Measurement and safety alerts for laparoscopic surgery video, using computer vision and a vision-language model.
 
-> 🚧 **Work in progress.** This README describes the planned pipeline. Code and results are added step by step; the checklist below shows what is done.
+This project is in progress. The README describes what I am building, and I will update it with code and results as each part is finished.
 
-![LapVision pipeline in 6 steps](assets/pipeline.png)
+## Why
 
-## The problem
+In laparoscopic surgery the surgeon operates through small incisions and watches a camera feed on a flat monitor. That image gives no reliable sense of size or depth, so questions like how large a defect is, or how close an instrument is to a blood vessel, are answered by eye.
 
-In laparoscopic (keyhole) surgery the surgeon works through small incisions with a thin camera and long instruments, and watches everything on a **flat 2D monitor**. A flat image has no reliable sense of **size** or **distance**:
+LapVision tries to answer those questions from the video itself. It finds the instruments in each frame, estimates which parts of the scene are near or far, converts pixels to millimetres, warns when an instrument gets too close to a marked structure, and uses a vision-language model to describe which phase of the operation is happening.
 
-- How big is that defect: 2 cm or 4 cm?
-- How close is the instrument tip to a blood vessel?
+## How it works
 
-Surgeons have to estimate by eye. LapVision is a student project that explores how computer vision and a vision-language model can turn the live video into **measurements, safety alerts and a plain-language description** of the surgery.
+1. **Tool segmentation.** A YOLOv8 segmentation model, fine-tuned on CholecSeg8k, marks every pixel that belongs to an instrument. I may compare it with SAM 2.
+2. **Depth.** Depth Anything V2 produces a relative depth map for each frame. It shows what is closer to the camera, not actual distances.
+3. **Measurement.** Instrument shafts have a known width, typically 5 or 10 mm. Measuring the shaft in pixels gives a scale, which is then used to estimate other distances in the same frame.
+4. **Proximity alert.** For a structure marked in the frame, the distance from the instrument tip is computed every frame, and an alert is shown when it falls below a set threshold.
+5. **Phase recognition.** Sampled frames are sent to Gemini, which returns the surgical phase, the visible instruments and a short summary as JSON. The output is validated against a schema and compared with the Cholec80 phase labels.
+6. **Evaluation.** I report segmentation IoU and Dice, phase accuracy, frames per second and latency per frame.
 
-## Pipeline
+## Status
 
-```mermaid
-flowchart LR
-    V[Surgery video frame] --> S[1. Tool segmentation<br/>YOLOv8-seg / SAM 2]
-    V --> D[2. Relative depth<br/>Depth Anything V2]
-    S --> M[3. Pixel to mm<br/>tool width as ruler]
-    D --> M
-    M --> P[4. Proximity alert<br/>tool tip vs vital structure]
-    V --> G[5. VLM: phase, tools, summary<br/>Gemini → JSON]
-    S & P & G --> E[6. Evaluation<br/>IoU/Dice · phase acc · FPS · latency]
-```
+Nothing is implemented yet. I am starting with data loading and the segmentation model. Results will be added to the table below only once they have been measured.
 
-| Step | What it does | How |
-|---|---|---|
-| 1. Find the tools | Colours every pixel that belongs to a surgical instrument | YOLOv8-seg (or SAM 2) fine-tuned on CholecSeg8k |
-| 2. Near vs far | Estimates which parts of the scene are closer to the camera | Depth Anything V2 (relative depth, not metric) |
-| 3. Measure in mm | Converts pixels to millimetres | Known instrument shaft width (e.g. 10 mm) as an in-frame scale reference |
-| 4. Too-close alert | Warns when the tool tip gets within a threshold (e.g. 5 mm) of a marked structure | Distance from segmented tool tip to the structure, every frame |
-| 5. Explain the surgery | Names the surgical phase and visible tools and writes a short summary | Vision-language model (Gemini) with structured JSON output, validated against a schema |
-| 6. Prove it works | Reports accuracy and speed | IoU / Dice, phase accuracy vs Cholec80 labels, FPS, ms per frame |
-
-## Progress
-
-- [ ] Data: frame extraction and loaders for Cholec80 and CholecSeg8k
-- [ ] Step 1: tool segmentation + IoU / Dice evaluation
-- [ ] Step 2: relative depth maps
-- [ ] Step 3: pixel-to-mm measurement
-- [ ] Step 4: proximity alert overlay
-- [ ] Step 5: VLM phase / tool / summary as JSON + phase accuracy
-- [ ] Step 6: speed benchmark (FPS, latency) and results table
-- [ ] Demo GIF and Gradio demo
-
-## Results
-
-*To be filled in as each step is completed. Only measured numbers will be reported here.*
-
-| Metric | Value |
+| Metric | Result |
 |---|---|
-| Tool segmentation IoU / Dice (CholecSeg8k) | TBD |
-| Surgical phase accuracy (Cholec80) | TBD |
-| Throughput (FPS) | TBD |
-| Latency (ms per frame) | TBD |
+| Tool segmentation IoU / Dice on CholecSeg8k | not measured yet |
+| Phase accuracy on Cholec80 | not measured yet |
+| Frames per second | not measured yet |
+| Latency per frame | not measured yet |
 
 ## Data
 
-- **Cholec80**: 80 videos of laparoscopic cholecystectomy (gallbladder removal) with labels for 7 surgical phases and 7 instruments. Available from the CAMMA research group on request.
-- **CholecSeg8k**: about 8,000 frames from Cholec80 with pixel-level segmentation masks, used to train and evaluate tool segmentation.
+Cholec80 contains 80 recordings of laparoscopic gallbladder removal, labelled with seven surgical phases and seven instrument types. It is available from the CAMMA research group on request.
 
-Datasets are not redistributed in this repository; see their original licences.
+CholecSeg8k is a set of about 8,000 frames taken from Cholec80 with pixel-level masks, which I use for training and testing the segmentation step.
 
-**Cholec80 phases:** Preparation · Calot triangle dissection · Clipping and cutting · Gallbladder dissection · Gallbladder packaging · Cleaning and coagulation · Gallbladder retraction
+Neither dataset is included in this repository. Please get them from their original sources and follow their licences.
 
-**Cholec80 instruments:** Grasper · Bipolar · Hook · Scissors · Clipper · Irrigator · Specimen bag
+## Limitations
 
-## Tech stack
+The measurements are estimates. A single camera has no true scale, and the instrument-width reference becomes less accurate when the instrument is tilted or sits at a different depth from the object being measured. The depth model only gives relative depth. The language model's output is checked against labels rather than taken at face value.
 
-Python · PyTorch · Ultralytics YOLOv8-seg · Depth Anything V2 · Google Gemini (VLM) · OpenCV · Gradio
+This is a learning project. It is not a medical device and must not be used for clinical decisions.
 
-## Known limits (by design)
+## Built with
 
-- **Measurements are estimates.** A single 2D camera has no true scale; the instrument-width trick breaks down when the tool is tilted or at a different depth from the measured object.
-- **Depth is relative.** Depth Anything V2 tells what is nearer or farther, not the distance in millimetres.
-- **The VLM is checked, not trusted.** Its JSON output is validated against a schema and its phase predictions are scored against ground-truth labels.
-- **Research and learning project only. Not a medical device and not for clinical use.**
+Python, PyTorch, Ultralytics YOLOv8, Depth Anything V2, Google Gemini, OpenCV and Gradio.
 
 ## References
 
-- Twinanda et al., *EndoNet: A Deep Architecture for Recognition Tasks on Laparoscopic Videos*, IEEE TMI 2016 (Cholec80)
-- Hong et al., *CholecSeg8k: A Semantic Segmentation Dataset for Laparoscopic Cholecystectomy Based on Cholec80*, 2020
-- Yang et al., *Depth Anything V2*, 2024
-- Ultralytics YOLOv8; Meta *Segment Anything 2*, 2024
+Twinanda et al. EndoNet: A Deep Architecture for Recognition Tasks on Laparoscopic Videos. IEEE Transactions on Medical Imaging, 2016.
+
+Hong et al. CholecSeg8k: A Semantic Segmentation Dataset for Laparoscopic Cholecystectomy Based on Cholec80. 2020.
+
+Yang et al. Depth Anything V2. 2024.
+
+Ravi et al. SAM 2: Segment Anything in Images and Videos. 2024.
