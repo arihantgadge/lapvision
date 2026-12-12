@@ -1,0 +1,30 @@
+{
+  "split": "test",
+  "frames": 300,
+  "instrument_source": "model",
+  "depth_check": {
+    "frames_scored": 267,
+    "instrument_nearer_than_surroundings": 0.6966292134831461
+  },
+  "scale_check": {
+    "frames_with_both_tools_at_similar_depth": 26,
+    "median_ratio_between_tool_scales": 1.9379123763302486
+  },
+  "frames_with_scale": 230,
+  "frames_with_structure_distance": 51,
+  "alerts": 0,
+  "ms_per_frame": {
+    "segmentation": {
+      "mean": 22.7590484949871,
+      "median": 20.983300000352756
+    },
+    "depth": {
+      "mean": 86.14378260869327,
+      "median": 80.56179999994129
+    },
+    "measure": {
+      "mean": 28.423722742485076,
+      "median": 25.873399999909452
+    }
+  }
+}

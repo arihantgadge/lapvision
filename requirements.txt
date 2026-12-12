@@ -1,0 +1,12 @@
+# Install PyTorch first, matching your GPU (CUDA 12.6 build shown):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+ultralytics>=8.3
+transformers>=4.45
+accelerate
+google-genai
+opencv-python
+numpy
+pandas
+pydantic>=2
+tqdm
+pytest

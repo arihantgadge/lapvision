@@ -1,0 +1,30 @@
+{
+  "split": "test",
+  "frames": 300,
+  "instrument_source": "ground truth masks",
+  "depth_check": {
+    "frames_scored": 273,
+    "instrument_nearer_than_surroundings": 0.6813186813186813
+  },
+  "scale_check": {
+    "frames_with_both_tools_at_similar_depth": 40,
+    "median_ratio_between_tool_scales": 1.3723388677461577
+  },
+  "frames_with_scale": 235,
+  "frames_with_structure_distance": 49,
+  "alerts": 0,
+  "ms_per_frame": {
+    "segmentation": {
+      "mean": 1.716576923087227,
+      "median": 1.1028000001260807
+    },
+    "depth": {
+      "mean": 385.0796033444753,
+      "median": 364.35580000011214
+    },
+    "measure": {
+      "mean": 96.3434993311093,
+      "median": 78.36120000001756
+    }
+  }
+}

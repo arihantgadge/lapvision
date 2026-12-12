@@ -1,0 +1,26 @@
+{
+  "segmentation": {
+    "median_ms": 21.6,
+    "p90_ms": 27.4,
+    "mean_ms": 22.3
+  },
+  "depth": {
+    "median_ms": 71.5,
+    "p90_ms": 88.0,
+    "mean_ms": 75.1
+  },
+  "measurement": {
+    "median_ms": 26.3,
+    "p90_ms": 33.7,
+    "mean_ms": 27.3
+  },
+  "total": {
+    "median_ms": 120.3,
+    "p90_ms": 150.7,
+    "mean_ms": 124.7
+  },
+  "fps_from_median_total": 8.3,
+  "frames": 200,
+  "frame_size": "854x480",
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU"
+}

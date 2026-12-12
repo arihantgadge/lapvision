@@ -1,0 +1,35 @@
+{
+  "weights": "runs\\seg\\best_epoch33.pt",
+  "split": "test",
+  "frames": 1200,
+  "videos": [
+    "video12",
+    "video17",
+    "video48"
+  ],
+  "scores": {
+    "grasper": {
+      "iou": 0.6049005214595022,
+      "dice": 0.7538168420674493,
+      "mean_frame_iou": 0.6142700066777653,
+      "frames_scored": 1104
+    },
+    "hook": {
+      "iou": 0.6808048787093324,
+      "dice": 0.8100938869621955,
+      "mean_frame_iou": 0.5847322418650751,
+      "frames_scored": 567
+    },
+    "any tool": {
+      "iou": 0.8129057119560944,
+      "dice": 0.8967986659151544,
+      "mean_frame_iou": 0.7639441703889497,
+      "frames_scored": 1120
+    }
+  },
+  "model_ms_per_frame": {
+    "preprocess": 3.2465859049140717,
+    "inference": 23.182162385322844,
+    "postprocess": 4.6652321100928935
+  }
+}

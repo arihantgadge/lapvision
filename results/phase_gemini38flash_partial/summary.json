@@ -1,0 +1,24 @@
+{
+  "model": "gemini-3.8-flash",
+  "clips": 22,
+  "json_valid": 1.0,
+  "instrument_presence_vs_masks": {
+    "Grasper": {
+      "precision": 0.9411764705882353,
+      "recall": 1.0,
+      "clips": 22
+    },
+    "Hook": {
+      "precision": 1.0,
+      "recall": 0.9285714285714286,
+      "clips": 22
+    }
+  },
+  "median_ms_per_call": 37191.67275000018,
+  "predicted_phases": {
+    "Preparation": 7,
+    "CalotTriangleDissection": 9,
+    "GallbladderDissection": 5,
+    "CleaningCoagulation": 1
+  }
+}
